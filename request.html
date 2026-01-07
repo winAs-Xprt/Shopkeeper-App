@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request - Create Inventory Request</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/request.css">
+</head>
+<body>
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="logo">
+        <i class="fas fa-boxes"></i>
+        <span class="logo-text">Inventory System</span>
+      </a>
+    </div>
+
+    <!-- Global Search -->
+    <div class="global-search">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search anything...">
+        <button class="search-clear" id="clearSearch" style="display: none;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="dashboard.html" class="nav-link">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="stock-in.html" class="nav-link">
+            <i class="fas fa-arrow-down"></i>
+            <span>Stock In</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="stock-out.html" class="nav-link">
+            <i class="fas fa-arrow-up"></i>
+            <span>Stock Out</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="request.html" class="nav-link active">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Request</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="settings.html" class="nav-link">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dashboard-container">
+    <main class="main-content">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <div class="header-text">
+            <h1 class="page-title">My Inventory Requests</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-create-request" onclick="openCreateRequestModal()">
+            <i class="fas fa-plus-circle"></i>
+            Create New Request
+          </button>
+        </div>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon pending">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" id="pendingRequests">5</div>
+            <div class="stat-change neutral">
+              <i class="fas fa-hourglass-half"></i>
+              Awaiting Approval
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Approved Requests</div>
+            <div class="stat-value" id="approvedRequests">12</div>
+            <div class="stat-change positive">
+              <i class="fas fa-thumbs-up"></i>
+              Ready to Collect
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon primary">
+            <i class="fas fa-list-check"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value" id="totalRequests">23</div>
+            <div class="stat-change positive">
+              <i class="fas fa-calendar"></i>
+              This Month
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search and Filter Section -->
+      <div class="search-filter-section">
+        <div class="search-box-large">
+          <i class="fas fa-search"></i>
+          <input type="text" id="requestSearch" placeholder="Search requests by product or request ID..." onkeyup="searchRequests()">
+          <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" style="display: none;">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="filter-and-view-controls">
+          <div class="filter-controls">
+            <select id="statusFilter" class="filter-select" onchange="filterRequests()">
+              <option value="">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Ready to Collect">Ready to Collect</option>
+            </select>
+            <select id="priorityFilter" class="filter-select" onchange="filterRequests()">
+              <option value="">All Priority</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+          </div>
+          <div class="view-toggle">
+            <button class="view-btn active" onclick="toggleView('grid')" id="gridViewBtn">
+              <i class="fas fa-th"></i>
+            </button>
+            <button class="view-btn" onclick="toggleView('list')" id="listViewBtn">
+              <i class="fas fa-list"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Requests Grid -->
+      <div class="requests-section">
+        <div class="requests-grid" id="requestsGrid">
+          <!-- Requests will be populated by JavaScript -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+          <i class="fas fa-inbox"></i>
+          <h3>No Requests Found</h3>
+          <p>Create your first request to get started</p>
+        </div>
+      </div>
+
+      <!-- Request History -->
+      <div class="history-section">
+        <div class="section-header">
+          <h3 class="section-title">
+            <i class="fas fa-history"></i>
+            Request History
+          </h3>
+        </div>
+
+        <div class="history-table">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>REQUEST ID</th>
+                <th>PRODUCT</th>
+                <th>QUANTITY</th>
+                <th>REQUIRED DATE</th>
+                <th>PRIORITY</th>
+                <th>STATUS</th>
+                <th>RESPONSE</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- History will be populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+          <button class="pagination-btn" onclick="previousHistoryPage()" id="prevHistoryBtn">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <div class="pagination-numbers" id="historyPaginationNumbers">
+            <!-- Page numbers will be populated by JavaScript -->
+          </div>
+          <button class="pagination-btn" onclick="nextHistoryPage()" id="nextHistoryBtn">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Request Modal -->
+  <div class="modal" id="createRequestModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-plus-circle"></i>
+          Create New Request
+        </h2>
+        <button class="modal-close" onclick="closeCreateRequestModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Product Selection -->
+        <div class="form-group">
+          <label for="productSelect">
+            <i class="fas fa-box"></i>
+            Select Product <span class="required">*</span>
+          </label>
+          <select id="productSelect" class="form-input" onchange="updateProductDetails()" required>
+            <option value="">-- Choose a product --</option>
+            <!-- Products will be populated by JavaScript -->
+          </select>
+        </div>
+
+        <!-- Product Details Display -->
+        <div class="product-info-display" id="productInfoDisplay" style="display: none;">
+          <div class="product-info-row">
+            <span class="info-label">Product Code:</span>
+            <span class="info-value" id="displayProductCode">-</span>
+          </div>
+          <div class="product-info-row">
+            <span class="info-label">Available Stock:</span>
+            <span class="info-value" id="displayAvailableStock">-</span>
+          </div>
+          <div class="product-info-row">
+            <span class="info-label">Category:</span>
+            <span class="info-value" id="displayCategory">-</span>
+          </div>
+        </div>
+
+        <!-- Quantity Input -->
+        <div class="form-group">
+          <label for="quantityInput">
+            <i class="fas fa-boxes"></i>
+            Quantity Needed <span class="required">*</span>
+          </label>
+          <div class="quantity-input-group">
+            <button class="qty-btn" onclick="decrementQuantity()" type="button">
+              <i class="fas fa-minus"></i>
+            </button>
+            <input type="number" id="quantityInput" class="quantity-input" value="1" min="1" max="10000" required>
+            <button class="qty-btn" onclick="incrementQuantity()" type="button">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Priority Selection -->
+        <div class="form-group">
+          <label for="prioritySelect">
+            <i class="fas fa-exclamation-circle"></i>
+            Priority Level <span class="required">*</span>
+          </label>
+          <select id="prioritySelect" class="form-input" required>
+            <option value="">-- Select Priority --</option>
+            <option value="High">High - Urgent</option>
+            <option value="Medium">Medium - Normal</option>
+            <option value="Low">Low - Not Urgent</option>
+          </select>
+        </div>
+
+        <!-- Required Date & Time -->
+        <div class="form-group">
+          <label for="requiredDateTime">
+            <i class="fas fa-calendar-alt"></i>
+            Required Date & Time <span class="required">*</span>
+          </label>
+          <input type="datetime-local" id="requiredDateTime" class="form-input" required>
+        </div>
+
+        <!-- Reason/Description -->
+        <div class="form-group">
+          <label for="requestReason">
+            <i class="fas fa-comment-alt"></i>
+            Reason / Purpose <span class="required">*</span>
+          </label>
+          <textarea id="requestReason" class="form-input" rows="4" placeholder="Describe why you need this product..." required></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeCreateRequestModal()">
+          <i class="fas fa-times"></i>
+          Cancel
+        </button>
+        <button type="button" class="btn-primary" onclick="submitRequest()">
+          <i class="fas fa-paper-plane"></i>
+          Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Request Details Modal -->
+  <div class="modal" id="viewRequestModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-clipboard-list"></i>
+          Request Details
+        </h2>
+        <button class="modal-close" onclick="closeViewRequestModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Request Information -->
+        <div class="request-details-section">
+          <div class="request-info-header">
+            <div class="request-id-large" id="viewRequestId">REQ-2026-001</div>
+            <div class="status-badge-large" id="viewStatusBadge">Pending</div>
+          </div>
+
+          <div class="request-product-display">
+            <img src="" alt="Product" class="product-modal-image" id="viewProductImage">
+            <div class="product-modal-info">
+              <h3 id="viewProductName">Product Name</h3>
+              <p class="product-code" id="viewProductCode">Code: PRD-001</p>
+            </div>
+          </div>
+
+          <!-- Request Details Grid -->
+          <div class="request-info-grid">
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-boxes"></i>
+                Quantity Requested
+              </div>
+              <div class="info-value" id="viewQuantity">10 units</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-exclamation-circle"></i>
+                Priority Level
+              </div>
+              <div class="info-value" id="viewPriority">High</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-calendar"></i>
+                Required Date
+              </div>
+              <div class="info-value" id="viewRequiredDate">Jan 05, 2026</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">
+                <i class="fas fa-clock"></i>
+                Request Date
+              </div>
+              <div class="info-value" id="viewRequestDate">Jan 03, 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request Reason -->
+        <div class="form-group">
+          <label>
+            <i class="fas fa-comment-alt"></i>
+            Your Reason
+          </label>
+          <div class="reason-display" id="viewReason">
+            Equipment needed for new project development.
+          </div>
+        </div>
+
+        <!-- Admin Response (if any) -->
+        <div class="form-group" id="adminResponseGroup" style="display: none;">
+          <label>
+            <i class="fas fa-reply"></i>
+            Admin Response
+          </label>
+          <div class="response-display" id="viewAdminResponse">
+            Your request has been approved. Please collect from warehouse.
+          </div>
+        </div>
+
+        <!-- Scheduled Claim Date (if approved with schedule) -->
+        <div class="form-group" id="scheduledDateGroup" style="display: none;">
+          <label>
+            <i class="fas fa-calendar-check"></i>
+            Scheduled Collection Date
+          </label>
+          <div class="scheduled-date-display" id="viewScheduledDate">
+            Jan 10, 2026
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeViewRequestModal()">
+          <i class="fas fa-times"></i>
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <div class="toast-message" id="toastMessage"></div>
+  </div>
+
+  <script src="./js/request.js"></script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management - Dashboard</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Dashboard CSS -->
+  <link rel="stylesheet" href="./css/dashboard.css" />
+</head>
+
+<body>
+  <!-- Mobile Menu Button -->
+  <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="logo">
+        <i class="fas fa-boxes"></i>
+        <span class="logo-text">Inventory System</span>
+      </a>
+    </div>
+
+    <!-- Global Search -->
+    <div class="global-search">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search anything..." />
+        <button class="search-clear" id="clearSearch" style="display: none">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="search-results" id="searchResults" style="display: none">
+        <!-- Search results will appear here -->
+      </div>
+    </div>
+
+    <nav>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="dashboard.html" class="nav-link active">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="./stock-in.html" class="nav-link">
+            <i class="fas fa-arrow-down"></i>
+            <span>Stock In</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="./stock-out.html" class="nav-link">
+            <i class="fas fa-arrow-up"></i>
+            <span>Stock Out</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="./request.html" class="nav-link">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Request</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="./settings" class="nav-link">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dashboard-container">
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="welcome-section">
+          <h1>Dashboard Overview</h1>
+          <p>Monitor Stock In, Stock Out, and Request modules</p>
+        </div>
+        <div class="header-actions">
+          <div class="date-filter-group">
+            <div class="date-filter-item">
+              <label>
+                <i class="fas fa-calendar"></i>
+                From:
+              </label>
+              <input type="date" id="dateFrom" class="date-input" onchange="applyDateFilter()" />
+            </div>
+            <div class="date-filter-item">
+              <label>To:</label>
+              <input type="date" id="dateTo" class="date-input" onchange="applyDateFilter()" />
+            </div>
+          </div>
+          <button class="refresh-btn" onclick="refreshData()">
+            <i class="fas fa-refresh"></i>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- Module Overview Stats -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-th-large"></i> Module Overview</h2>
+        </div>
+        <div class="stats-grid stats-grid-four">
+          <!-- Stock In Module Card -->
+          <div class="stat-card module-card stock-in-card">
+            <div class="stat-header-line stock-in-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-arrow-down"></i>
+                Stock In Module
+              </span>
+            </div>
+            <div class="stat-value" id="stockInTotal">0</div>
+            <div class="stat-label">Total Entries</div>
+            <div class="stat-change" id="stockInChange">
+              <i class="fas fa-arrow-up"></i>
+              <span>0% increase</span>
+            </div>
+          </div>
+
+          <!-- Stock Out Module Card -->
+          <div class="stat-card module-card stock-out-card">
+            <div class="stat-header-line stock-out-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-arrow-up"></i>
+                Stock Out Module
+              </span>
+            </div>
+            <div class="stat-value" id="stockOutTotal">0</div>
+            <div class="stat-label">Total Entries</div>
+            <div class="stat-change" id="stockOutChange">
+              <i class="fas fa-arrow-up"></i>
+              <span>0% increase</span>
+            </div>
+          </div>
+
+          <!-- Request Module Card -->
+          <div class="stat-card module-card request-card">
+            <div class="stat-header-line request-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-clipboard-list"></i>
+                Request Module
+              </span>
+            </div>
+            <div class="stat-value" id="requestTotal">0</div>
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-change" id="requestChange">
+              <i class="fas fa-clock"></i>
+              <span>0 Pending</span>
+            </div>
+          </div>
+
+          <!-- Low Stock Module Card -->
+          <div class="stat-card module-card low-stock-card">
+            <div class="stat-header-line low-stock-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Low Stock Alerts
+              </span>
+            </div>
+            <div class="stat-value" id="lowStockTotal">0</div>
+            <div class="stat-label">Items Below Threshold</div>
+            <div class="stat-change" id="lowStockChange">
+              <i class="fas fa-exclamation-circle"></i>
+              <span>0 Critical</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Stock In Module Section -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-arrow-down"></i> Stock In Analytics</h2>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Stock In Today -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-in-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-calendar-day"></i>
+                Today's Stock In
+              </span>
+            </div>
+            <div class="stat-value" id="stockInToday">0</div>
+            <div class="stat-change positive" id="stockInTodayChange">
+              <i class="fas fa-box"></i>
+              <span>0 items received</span>
+            </div>
+          </div>
+
+          <!-- Stock In This Week -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-in-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-calendar-week"></i>
+                This Week
+              </span>
+            </div>
+            <div class="stat-value" id="stockInWeek">0</div>
+            <div class="stat-change" id="stockInWeekChange">
+              <i class="fas fa-chart-line"></i>
+              <span>0% vs last week</span>
+            </div>
+          </div>
+
+          <!-- Top Vendor Stock In -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-in-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-store"></i>
+                Top Vendor
+              </span>
+            </div>
+            <div class="stat-value" style="font-size: 18px;" id="topVendorStockIn">-</div>
+            <div class="stat-change" id="topVendorStockInCount">
+              <i class="fas fa-trophy"></i>
+              <span>0 deliveries</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock In Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">
+                <i class="fas fa-chart-area"></i>
+                Stock In Trend
+              </div>
+              <div class="chart-subtitle">Weekly stock in analysis</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="stockInTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Stock In Table -->
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-list"></i>
+              Recent Stock In Entries
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>PRODUCT</th>
+                  <th>QUANTITY</th>
+                  <th>VENDOR</th>
+                  <th>DATE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="stockInTableBody">
+                <!-- Data will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div class="pagination-info" id="stockInPaginationInfo">
+              Showing 0-0 of 0 entries
+            </div>
+            <div class="pagination" id="stockInPagination">
+              <button class="pagination-btn" id="stockInPrevBtn" onclick="previousStockInPage()">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="pagination-numbers" id="stockInPaginationNumbers"></div>
+              <button class="pagination-btn" id="stockInNextBtn" onclick="nextStockInPage()">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock Out Module Section -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-arrow-up"></i> Stock Out Analytics</h2>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Stock Out Today -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-out-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-calendar-day"></i>
+                Today's Stock Out
+              </span>
+            </div>
+            <div class="stat-value" id="stockOutToday">0</div>
+            <div class="stat-change warning" id="stockOutTodayChange">
+              <i class="fas fa-box-open"></i>
+              <span>0 items issued</span>
+            </div>
+          </div>
+
+          <!-- Stock Out This Week -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-out-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-calendar-week"></i>
+                This Week
+              </span>
+            </div>
+            <div class="stat-value" id="stockOutWeek">0</div>
+            <div class="stat-change" id="stockOutWeekChange">
+              <i class="fas fa-chart-line"></i>
+              <span>0% vs last week</span>
+            </div>
+          </div>
+
+          <!-- Top Requester -->
+          <div class="stat-card">
+            <div class="stat-header-line stock-out-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-user"></i>
+                Top Requester
+              </span>
+            </div>
+            <div class="stat-value" style="font-size: 18px;" id="topRequester">-</div>
+            <div class="stat-change" id="topRequesterCount">
+              <i class="fas fa-trophy"></i>
+              <span>0 requests fulfilled</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock Out Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">
+                <i class="fas fa-chart-area"></i>
+                Stock Out Trend
+              </div>
+              <div class="chart-subtitle">Weekly stock out analysis</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="stockOutTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Stock Out Table -->
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-list"></i>
+              Recent Stock Out Entries
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>PRODUCT</th>
+                  <th>QUANTITY</th>
+                  <th>REQUESTER</th>
+                  <th>DATE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="stockOutTableBody">
+                <!-- Data will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div class="pagination-info" id="stockOutPaginationInfo">
+              Showing 0-0 of 0 entries
+            </div>
+            <div class="pagination" id="stockOutPagination">
+              <button class="pagination-btn" id="stockOutPrevBtn" onclick="previousStockOutPage()">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="pagination-numbers" id="stockOutPaginationNumbers"></div>
+              <button class="pagination-btn" id="stockOutNextBtn" onclick="nextStockOutPage()">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Request Module Section -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-clipboard-list"></i> Request Analytics</h2>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Pending Requests -->
+          <div class="stat-card">
+            <div class="stat-header-line request-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-clock"></i>
+                Pending Requests
+              </span>
+            </div>
+            <div class="stat-value" id="requestPending">0</div>
+            <div class="stat-change warning" id="requestPendingChange">
+              <i class="fas fa-exclamation-circle"></i>
+              <span>Awaiting approval</span>
+            </div>
+          </div>
+
+          <!-- Approved Requests -->
+          <div class="stat-card">
+            <div class="stat-header-line request-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-check-circle"></i>
+                Approved
+              </span>
+            </div>
+            <div class="stat-value" id="requestApproved">0</div>
+            <div class="stat-change positive" id="requestApprovedChange">
+              <i class="fas fa-thumbs-up"></i>
+              <span>Ready to claim</span>
+            </div>
+          </div>
+
+          <!-- Completed Requests -->
+          <div class="stat-card">
+            <div class="stat-header-line request-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-clipboard-check"></i>
+                Completed
+              </span>
+            </div>
+            <div class="stat-value" id="requestCompleted">0</div>
+            <div class="stat-change" id="requestCompletedChange">
+              <i class="fas fa-check"></i>
+              <span>This month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request Status Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">
+                <i class="fas fa-chart-pie"></i>
+                Request Status Distribution
+              </div>
+              <div class="chart-subtitle">Current request statuses</div>
+            </div>
+          </div>
+          <div class="pie-chart-container">
+            <canvas id="requestStatusChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Requests Table -->
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-list"></i>
+              Recent Requests
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>REQUEST ID</th>
+                  <th>EMPLOYEE</th>
+                  <th>ITEMS</th>
+                  <th>PRIORITY</th>
+                  <th>STATUS</th>
+                  <th>DATE</th>
+                </tr>
+              </thead>
+              <tbody id="requestTableBody">
+                <!-- Data will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div class="pagination-info" id="requestPaginationInfo">
+              Showing 0-0 of 0 requests
+            </div>
+            <div class="pagination" id="requestPagination">
+              <button class="pagination-btn" id="requestPrevBtn" onclick="previousRequestPage()">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="pagination-numbers" id="requestPaginationNumbers"></div>
+              <button class="pagination-btn" id="requestNextBtn" onclick="nextRequestPage()">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Section -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-chart-bar"></i> Overall Summary</h2>
+        </div>
+
+        <div class="chart-section">
+          <!-- Combined Flow Chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">
+                  <i class="fas fa-exchange-alt"></i>
+                  Stock Flow Comparison
+                </div>
+                <div class="chart-subtitle">Stock In vs Stock Out monthly comparison</div>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="stockFlowChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Activity Timeline -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">
+                  <i class="fas fa-bell"></i>
+                  Recent Activities
+                </div>
+                <div class="chart-subtitle">Latest system activities</div>
+              </div>
+            </div>
+            <div class="activity-list" id="activityList">
+              <!-- Activities will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Low Stock Alerts -->
+      <div class="module-section">
+        <div class="section-header">
+          <h2><i class="fas fa-exclamation-triangle"></i> Low Stock Alerts</h2>
+        </div>
+
+        <div class="alert-grid" id="lowStockAlerts">
+          <!-- Low stock alerts will be populated by JavaScript -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+<div class="toast" id="toast">
+  <div class="toast-message" id="toastMessage"></div>
+</div>
+
+  <!-- Dashboard JavaScript -->
+  <script src="./js/dashboard.js"></script>
+</body>
+
+</html>
